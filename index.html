@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vulcan Rail — Adoption &amp; Sign-off Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#12171d;
+  --steel:#1e2833;
+  --slate:#5b6b7c;
+  --rule:#d8dee6;
+  --paper:#f2f4f7;
+  --card:#ffffff;
+  --signal-go:#1f7a4d;
+  --signal-caution:#c88a12;
+  --signal-stop:#b8382f;
+  --signal-hold:#4a5cb8;
+  --accent:#0f6ea8;
+  --radius:3px;
+  --shadow:0 1px 2px rgba(18,23,29,.08), 0 8px 24px rgba(18,23,29,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:"IBM Plex Sans",system-ui,-apple-system,Segoe UI,sans-serif;
+  font-size:14px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.01em}
+button,input,select,textarea{font:inherit;color:inherit}
+.mono{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+
+/* ---------- header ---------- */
+header{background:var(--steel);color:#eef2f6;padding:22px 0 0}
+.track{height:6px;background:repeating-linear-gradient(90deg,#38485a 0 14px,#1e2833 14px 20px)}
+.wrap{max-width:1560px;margin:0 auto;padding:0 22px}
+.head-grid{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end;justify-content:space-between;padding-bottom:18px}
+.eyebrow{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#8fa6bb}
+h1{font-size:26px;color:#fff;margin-top:4px}
+h1 span[contenteditable]:focus,[contenteditable]:focus{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+.sub{color:#a8bccf;font-size:13px;margin-top:4px}
+.countdown{
+  background:#16202b;border:1px solid #38485a;border-radius:var(--radius);
+  padding:10px 14px;min-width:210px;
+}
+.countdown .k{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#8fa6bb}
+.countdown .v{font-size:22px;font-weight:600;color:#fff;font-family:"IBM Plex Mono",monospace}
+.countdown input{background:transparent;border:1px solid #38485a;color:#dbe6ef;border-radius:2px;padding:3px 5px;font-size:12px;margin-top:6px;width:100%}
+
+/* ---------- toolbar ---------- */
+.bar{background:var(--card);border-bottom:1px solid var(--rule);position:sticky;top:0;z-index:20}
+.bar-in{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 22px;max-width:1560px;margin:0 auto}
+.btn{
+  border:1px solid var(--rule);background:#fff;border-radius:var(--radius);
+  padding:7px 13px;cursor:pointer;font-size:13px;font-weight:500;transition:.12s;
+}
+.btn:hover{border-color:var(--slate);background:#f7f9fb}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn.primary{background:var(--steel);color:#fff;border-color:var(--steel)}
+.btn.primary:hover{background:#2c3a49}
+.btn.danger{color:var(--signal-stop);border-color:#e8c8c5}
+.btn.danger:hover{background:#fdf4f3}
+input[type=search],select.filter{
+  border:1px solid var(--rule);border-radius:var(--radius);padding:7px 10px;background:#fff;font-size:13px;
+}
+input[type=search]{min-width:230px}
+.spacer{flex:1}
+.count{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--slate)}
+
+/* ---------- stats ---------- */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:20px 0}
+.stat{background:var(--card);border:1px solid var(--rule);border-radius:var(--radius);padding:12px 14px;box-shadow:var(--shadow)}
+.stat .n{font-size:26px;font-weight:600;font-family:"IBM Plex Mono",monospace;line-height:1.1}
+.stat .l{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--slate);margin-top:4px}
+
+/* ---------- cards ---------- */
+main{padding-bottom:70px}
+.group-h{display:flex;align-items:center;gap:10px;margin:26px 0 10px}
+.group-h h2{font-size:13px;font-family:"IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--slate)}
+.group-h .line{flex:1;height:1px;background:var(--rule)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:14px}
+.item{
+  background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--slate);
+  border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px;
+}
+.item.s-done{border-left-color:var(--signal-go)}
+.item.s-progress{border-left-color:var(--signal-caution)}
+.item.s-blocked{border-left-color:var(--signal-stop)}
+.item.s-vulcan{border-left-color:var(--signal-hold)}
+.item.s-signoff{border-left-color:var(--accent)}
+.item-top{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.ref{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--slate);letter-spacing:.06em}
+.title{font-size:15px;font-weight:600;line-height:1.35;margin-top:2px}
+.desc{font-size:13px;color:#3e4a57}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{
+  font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;
+  padding:3px 7px;border-radius:2px;border:1px solid var(--rule);background:#f7f9fb;color:var(--slate);white-space:nowrap;
+}
+.tag.st{color:#fff;border:none}
+.st-done{background:var(--signal-go)}
+.st-progress{background:var(--signal-caution)}
+.st-blocked{background:var(--signal-stop)}
+.st-vulcan{background:var(--signal-hold)}
+.st-signoff{background:var(--accent)}
+.st-notstarted{background:#7d8a97}
+.tag.p-Critical{border-color:#e2b6b2;color:var(--signal-stop);background:#fdf4f3}
+.tag.p-High{border-color:#e6cfa2;color:#8a5f08;background:#fdf8ee}
+.owners{display:grid;grid-template-columns:1fr 1fr;gap:8px;border-top:1px dashed var(--rule);border-bottom:1px dashed var(--rule);padding:9px 0}
+.owner .k{font-family:"IBM Plex Mono",monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--slate)}
+.owner .v{font-size:13px;font-weight:500;margin-top:1px}
+.owner.vul .k{color:var(--signal-hold)}
+select.owner-pick{
+  width:100%;margin-top:2px;border:1px solid transparent;background:transparent;
+  font-size:13px;font-weight:500;padding:3px 4px;border-radius:2px;cursor:pointer;
+  appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--slate) 50%),linear-gradient(135deg,var(--slate) 50%,transparent 50%);
+  background-position:calc(100% - 11px) 10px,calc(100% - 7px) 10px;background-size:4px 4px;background-repeat:no-repeat;padding-right:20px;
+}
+select.owner-pick:hover{border-color:var(--rule);background-color:#f7f9fb}
+select.owner-pick:focus{outline:2px solid var(--accent);outline-offset:-1px}
+select.status-pick{
+  border:none;border-radius:2px;color:#fff;cursor:pointer;flex:none;
+  font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;
+  padding:4px 7px;appearance:none;
+}
+select.status-pick:focus{outline:2px solid var(--ink);outline-offset:2px}
+select.status-pick option{background:#fff;color:var(--ink);text-transform:none;letter-spacing:0}
+.field .k{font-family:"IBM Plex Mono",monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--slate);margin-bottom:2px}
+.field .v{font-size:13px;color:#2b3541;white-space:pre-wrap}
+.empty-v{color:#9aa6b2;font-style:italic}
+.item-foot{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-top:auto;padding-top:4px}
+.due{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--slate)}
+.due.overdue{color:var(--signal-stop);font-weight:600}
+.mini{border:1px solid var(--rule);background:#fff;border-radius:2px;padding:4px 9px;font-size:12px;cursor:pointer}
+.mini:hover{background:#f7f9fb;border-color:var(--slate)}
+
+/* ---------- modal ---------- */
+.overlay{position:fixed;inset:0;background:rgba(18,23,29,.55);display:none;align-items:flex-start;justify-content:center;padding:24px;overflow:auto;z-index:60}
+.overlay.open{display:flex}
+.modal{background:#fff;border-radius:var(--radius);width:100%;max-width:720px;box-shadow:0 24px 60px rgba(0,0,0,.3)}
+.modal-h{padding:16px 20px;border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;align-items:center}
+.modal-b{padding:18px 20px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.modal-f{padding:14px 20px;border-top:1px solid var(--rule);display:flex;gap:10px;justify-content:flex-end;align-items:center}
+label{display:block}
+label .k{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--slate);margin-bottom:5px}
+label input,label select,label textarea{
+  width:100%;border:1px solid var(--rule);border-radius:var(--radius);padding:8px 10px;background:#fff;
+}
+label input:focus,label select:focus,label textarea:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:var(--accent)}
+label textarea{min-height:84px;resize:vertical}
+.full{grid-column:1/-1}
+footer{border-top:1px solid var(--rule);padding:16px 0;color:var(--slate);font-size:12px}
+.hint{font-size:12px;color:var(--slate)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--steel);color:#fff;padding:10px 18px;border-radius:var(--radius);font-size:13px;opacity:0;transition:.25s;z-index:90}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+@media (max-width:640px){
+  .modal-b{grid-template-columns:1fr}
+  .grid{grid-template-columns:1fr}
+  h1{font-size:21px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{.bar,.item-foot,.btn,footer{display:none}.item{break-inside:avoid}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap head-grid">
+    <div>
+      <div class="eyebrow">4Sight &times; Vulcan International &middot; Rail Operations</div>
+      <h1><span contenteditable="true" data-meta="title">Rail Adoption &amp; Sign-off Tracker</span></h1>
+      <div class="sub"><span contenteditable="true" data-meta="subtitle">Actions arising from the Rail Adoption session, 17 August 2026. Click any heading or card to edit.</span></div>
+    </div>
+    <div class="countdown">
+      <div class="k">Sign-off deadline</div>
+      <div class="v" id="cd">—</div>
+      <input type="date" id="deadline" aria-label="Sign-off deadline date">
+    </div>
+  </div>
+  <div class="track"></div>
+</header>
+
+<div class="bar">
+  <div class="bar-in">
+    <button class="btn primary" id="add">+ Add item</button>
+    <input type="search" id="q" placeholder="Search items, owners, notes…" aria-label="Search">
+    <select class="filter" id="fStatus" aria-label="Filter by status"><option value="">All statuses</option></select>
+    <select class="filter" id="fOwner4" aria-label="Filter by 4Sight owner"><option value="">All 4Sight owners</option></select>
+    <select class="filter" id="fOwnerV" aria-label="Filter by Vulcan owner"><option value="">All Vulcan owners</option></select>
+    <select class="filter" id="fGroup" aria-label="Group by">
+      <option value="category">Group by category</option>
+      <option value="status">Group by status</option>
+      <option value="priority">Group by priority</option>
+      <option value="owner4Sight">Group by 4Sight owner</option>
+      <option value="ownerVulcan">Group by Vulcan owner</option>
+    </select>
+    <span class="spacer"></span>
+    <span class="count" id="count"></span>
+    <button class="btn" id="people">Manage people</button>
+    <button class="btn" id="export">Export JSON</button>
+    <button class="btn" id="import">Import JSON</button>
+    <button class="btn danger" id="reset">Reset to baseline</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="stats" id="stats"></div>
+  <main id="board"></main>
+  <footer>
+    Edits save to this browser automatically. Use <strong>Export JSON</strong> to save a copy or commit it back to the repo as <span class="mono">data.json</span>; anyone opening the page fresh sees the baseline until they import it.
+  </footer>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <div class="modal-h"><h3 id="mTitle">Edit item</h3><button class="mini" id="close">Close</button></div>
+    <div class="modal-b">
+      <label class="full"><span class="k">Item</span><input id="f_title" placeholder="Short name for the item"></label>
+      <label class="full"><span class="k">What the issue is</span><textarea id="f_desc" placeholder="Plain description of the problem or request"></textarea></label>
+      <label><span class="k">4Sight responsible</span><input id="f_o4" list="l4" placeholder="Name"><datalist id="l4"></datalist></label>
+      <label><span class="k">Vulcan responsible</span><input id="f_ov" list="lv" placeholder="Name"><datalist id="lv"></datalist></label>
+      <label><span class="k">Category</span><input id="f_cat" list="lc" placeholder="Category"><datalist id="lc"></datalist></label>
+      <label><span class="k">Priority</span><select id="f_pri"></select></label>
+      <label><span class="k">Status</span><select id="f_st"></select></label>
+      <label><span class="k">Target date</span><input type="date" id="f_due"></label>
+      <label class="full"><span class="k">How we will achieve this</span><textarea id="f_app" placeholder="The approach — who does what, in what order"></textarea></label>
+      <label class="full"><span class="k">Next action &amp; owner</span><input id="f_next" placeholder="The single next step"></label>
+      <label class="full"><span class="k">Notes / latest update</span><textarea id="f_notes" placeholder="Running commentary"></textarea></label>
+    </div>
+    <div class="modal-f">
+      <button class="btn danger" id="del">Delete item</button>
+      <span class="spacer"></span>
+      <button class="btn" id="cancel">Cancel</button>
+      <button class="btn primary" id="save">Save item</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="pOverlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="pTitle" style="max-width:600px">
+    <div class="modal-h"><h3 id="pTitle">Manage responsible people</h3><button class="mini" id="pClose">Close</button></div>
+    <div class="modal-b">
+      <label><span class="k">4Sight — one name per line</span><textarea id="p4" style="min-height:190px"></textarea></label>
+      <label><span class="k">Vulcan — one name per line</span><textarea id="pv" style="min-height:190px"></textarea></label>
+      <p class="hint full">Removing a name here clears the dropdown option. Any item still assigned to that person keeps the name until you reassign it.</p>
+    </div>
+    <div class="modal-f"><span class="spacer"></span><button class="btn" id="pCancel">Cancel</button><button class="btn primary" id="pSave">Save people</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<input type="file" id="file" accept="application/json,.json" style="display:none">
+
+<script>
+/* ============================================================
+   CONFIG — edit these lists to change the dropdown options
+   ============================================================ */
+const STATUSES = [
+  {key:"Not started",     cls:"notstarted"},
+  {key:"In progress",     cls:"progress"},
+  {key:"Awaiting Vulcan", cls:"vulcan"},
+  {key:"Blocked",         cls:"blocked"},
+  {key:"Ready for sign-off", cls:"signoff"},
+  {key:"Done",            cls:"done"}
+];
+const PRIORITIES = ["Critical","High","Medium","Low"];
+const CATEGORIES = ["Sign-off & governance","Reported defect","Design change","Vulcan-side dependency","Scope & communication","Ways of working"];
+/* Starting name lists. These can also be added to and removed from in the page
+   itself — use "Manage people" in the toolbar, or the "Add someone new…" option
+   on any responsible dropdown. */
+const PEOPLE_4SIGHT = ["Gert Visser","Simrin Ramsunker","Marnes Grobler","Charl Marais","Ruan"];
+const PEOPLE_VULCAN = ["Marcio Munwane","Rachid","Rio","Eugene","Rail operations team"];
+
+/* ============================================================
+   BASELINE DATA — captured from the 17 Aug 2026 transcript.
+   Edit here to change what a fresh visitor sees.
+   ============================================================ */
+const BASELINE = {
+  meta:{title:"Rail Adoption &amp; Sign-off Tracker",
+        subtitle:"Actions arising from the Rail Adoption session, 17 August 2026. Click any heading or card to edit.",
+        deadline:"2026-08-31"},
+  people:{fourSight:[...PEOPLE_4SIGHT],vulcan:[...PEOPLE_VULCAN]},
+  items:[
+  {id:"RA-01",title:"Secure Marcio's sign-off before he leaves",
+   desc:"Marcio leaves at the end of the month. Without his signature the remaining stakeholders are unlikely to sign anything, and a successor may reinterpret what was agreed.",
+   category:"Sign-off & governance",owner4Sight:"Marnes Grobler",ownerVulcan:"Marcio Munwane",
+   status:"In progress",priority:"Critical",due:"2026-08-28",
+   approach:"Treat this as the single gating outcome for the month. Clear the three open defects, present the end-to-end run, and put a consolidated sign-off pack in front of Marcio rather than piecemeal documents.",
+   next:"Marnes to write to Rachid and Marcio confirming the items discussed and the proposed sign-off sequence.",
+   notes:"Charl: no FRS/URS strong enough to survive a different interpretation, so a successor signing is not a realistic fallback."},
+
+  {id:"RA-02",title:"Phase 1 sign-off documents still unsigned",
+   desc:"Sign-off documents for phase one items live since 2023 have not been signed, even though the functionality is in daily production use.",
+   category:"Sign-off & governance",owner4Sight:"Gert Visser",ownerVulcan:"Marcio Munwane",
+   status:"Awaiting Vulcan",priority:"High",due:"2026-08-28",
+   approach:"Roll the phase one documents into the consolidated pack rather than chasing them separately — Marcio appears to want to see the whole chain working before signing any part of it.",
+   next:"Gert to list every outstanding sign-off document and its date, and attach it to the consolidated pack.",
+   notes:"Charl's read: the components are so interdependent that signing one in isolation feels meaningless to Marcio."},
+
+  {id:"RA-03",title:"Loss justification screen — users cannot open or register losses",
+   desc:"Reported by the rail team. The justify-loss process was changed on request from movement-based to yard-based, which required movements to be aggregated per yard before the loss is calculated.",
+   category:"Reported defect",owner4Sight:"Simrin Ramsunker",ownerVulcan:"Rio",
+   status:"Ready for sign-off",priority:"High",due:"2026-08-18",
+   approach:"Development is complete. Walk Rio through the new yard-based calculation in a working session and close the item if he is satisfied.",
+   next:"Simrin to run the walkthrough session with Rio.",
+   notes:"Enhancement approval is what delayed this, not development. Expected to close the day after the meeting in the base case."},
+
+  {id:"RA-04",title:"Block formation fails for large wagon counts",
+   desc:"Users report blocks cannot be created in some cases involving many wagons. Simrin tested and was able to create a block, so the likely cause is a validation rule stopping them — wagons must share line, responsibility, location and status.",
+   category:"Reported defect",owner4Sight:"Simrin Ramsunker",ownerVulcan:"Rail operations team",
+   status:"In progress",priority:"High",due:"2026-08-19",
+   approach:"Observe the rail team attempting the creation to identify which validation is firing. The underlying usability problem is that the validation message only surfaces at the next step, so users assume the process failed silently.",
+   next:"Simrin to run the observation session with the rail team.",
+   notes:"Charl flagged the message timing directly — bring the validation feedback forward to the point of failure so the cause is visible."},
+
+  {id:"RA-05",title:"114 wagons across two blocks in one movement",
+   desc:"A lot involved loading 114 wagons into a single pile, which makes it impossible to associate two blocks within one movement. The agreed design is one movement to one block.",
+   category:"Design change",owner4Sight:"Simrin Ramsunker",ownerVulcan:"Rachid",
+   status:"Not started",priority:"Medium",due:"2026-08-21",
+   approach:"Position this as a design change, not a defect. First response is that the system works as designed and two movements are the correct route. Only if Vulcan pushes back do we scope it — a possible approach is keeping the front end unchanged and aggregating the two movements in the integration layer.",
+   next:"Simrin to size the effort and prepare the design and cost position so it is ready if needed.",
+   notes:"Must go through the normal change cycle: design, agree hours, then build. Charl: sign on the dotted line first, negotiate only on pushback."},
+
+  {id:"RA-06",title:"Average weight per wagon not retrieved from PIM",
+   desc:"The system cannot pull average weight per wagon data. This worked previously and broke when Vulcan changed their PIM security settings.",
+   category:"Vulcan-side dependency",owner4Sight:"Ruan",ownerVulcan:"Eugene",
+   status:"Blocked",priority:"High",due:"2026-08-20",
+   approach:"Handle the fix on the SLA, but record it clearly as a Vulcan-caused break rather than a delivery gap. If the security settings cannot be reverted, agree an alternative access route for the data.",
+   next:"Marnes to follow up with Ruan and Eugene on what is needed and what the alternative is.",
+   notes:"As at Friday the connection was still down. Adjusting settings on Vulcan's side has not resolved it so far."},
+
+  {id:"RA-07",title:"Freeze further enhancements until base case sign-off",
+   desc:"Additional functionality has kept being added to rail, expanding what is being deployed and pushing the sign-off further out.",
+   category:"Scope & communication",owner4Sight:"Marnes Grobler",ownerVulcan:"Rachid",
+   status:"In progress",priority:"High",due:"2026-08-21",
+   approach:"Hold new enhancements and take them on the SLA after sign-off. Where an item genuinely blocks end-to-end use, offer a temporary workaround so the system remains usable and the item can be excluded from sign-off.",
+   next:"Marnes to state the freeze position in the follow-up note to Rachid and Marcio.",
+   notes:"Charl agreed with the principle and flagged the risk: if there is no workaround and Vulcan cannot use the system without it, they will refuse to sign."},
+
+  {id:"RA-08",title:"Reframe the four reported items with Vulcan",
+   desc:"Vulcan has sent four items framed as the system not working. One is a design change, one is a break they caused, and two are in hand with short turnaround.",
+   category:"Scope & communication",owner4Sight:"Marnes Grobler",ownerVulcan:"Rachid",
+   status:"Not started",priority:"High",due:"2026-08-19",
+   approach:"Send the minutes with each item classified and its owner named, so the list reads as four separate items with different causes rather than four undelivered features.",
+   next:"Marnes to issue the minutes and the classification to Rachid and Marcio.",
+   notes:"Charl: important to change the perception that 4Sight is holding up completion."},
+
+  {id:"RA-09",title:"Demonstrate one train end to end, mine to port",
+   desc:"Vulcan's core constraint is that a train cannot be taken from the mine to the port without intervention from the 4Sight team. Until they see the whole chain run unaided they will not sign individual components.",
+   category:"Sign-off & governance",owner4Sight:"Simrin Ramsunker",ownerVulcan:"Rail operations team",
+   status:"Not started",priority:"Critical",due:"2026-08-26",
+   approach:"Once the loss justification and block formation items close, run a full unassisted trial with the rail team operating the system and 4Sight observing only. Log every point where intervention was needed.",
+   next:"Schedule the end-to-end trial run and confirm who from Vulcan will drive it.",
+   notes:"This is the evidence Marcio needs before signing, so it should be booked now rather than after the defects close."},
+
+  {id:"RA-10",title:"Shift delivery urgency from Marnes to the delivery team",
+   desc:"The project has become Marnes' tail to manage while he is only facilitating communication. Each function needs to drive its own part of the sign-off.",
+   category:"Ways of working",owner4Sight:"Gert Visser",ownerVulcan:"Rachid",
+   status:"In progress",priority:"High",due:"2026-08-19",
+   approach:"Gert to reprioritise hours away from his current project to give a few hours a day to rail, chase Marcio and Rachid directly, and confirm what Vulcan needs from us to move each item.",
+   next:"Gert to reshape this week's plan and set a standing daily slot for rail.",
+   notes:"Charl was explicit that this applies to every workstream on the project, not only rail."}
+]};
+
+/* ============================================================
+   APP
+   ============================================================ */
+const KEY="vulcanRailTracker.v1";
+let state=load();
+
+function load(){
+  let s=null;
+  try{const raw=localStorage.getItem(KEY);if(raw)s=JSON.parse(raw);}catch(e){}
+  if(!s||!Array.isArray(s.items))s=structuredClone(BASELINE);
+  return normalise(s);
+}
+/* keeps older saved copies working and makes sure every name in use is on the list */
+function normalise(s){
+  s.meta=Object.assign({},BASELINE.meta,s.meta||{});
+  s.people=s.people||{};
+  s.people.fourSight=[...new Set([...(s.people.fourSight||PEOPLE_4SIGHT),...s.items.map(i=>i.owner4Sight)])].filter(Boolean);
+  s.people.vulcan=[...new Set([...(s.people.vulcan||PEOPLE_VULCAN),...s.items.map(i=>i.ownerVulcan)])].filter(Boolean);
+  return s;
+}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(state));}
+  catch(e){toast("Could not save to this browser — export a copy instead");}
+}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const clsOf=s=>(STATUSES.find(x=>x.key===s)||{cls:"notstarted"}).cls;
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2200);}
+
+/* -------- populate selects -------- */
+function fillSelect(el,arr,placeholder){
+  el.innerHTML=(placeholder?`<option value="">${placeholder}</option>`:"")+arr.map(v=>`<option>${esc(v)}</option>`).join("");
+}
+fillSelect($("fStatus"),STATUSES.map(s=>s.key),"All statuses");
+fillSelect($("f_st"),STATUSES.map(s=>s.key));
+fillSelect($("f_pri"),PRIORITIES);
+function refreshPeople(){
+  const p4=[...state.people.fourSight].sort();
+  const pv=[...state.people.vulcan].sort();
+  const pc=[...new Set([...CATEGORIES,...state.items.map(i=>i.category)])].filter(Boolean).sort();
+  const keep4=$("fOwner4").value,keepV=$("fOwnerV").value;
+  fillSelect($("fOwner4"),p4,"All 4Sight owners");$("fOwner4").value=keep4;
+  fillSelect($("fOwnerV"),pv,"All Vulcan owners");$("fOwnerV").value=keepV;
+  $("l4").innerHTML=p4.map(v=>`<option value="${esc(v)}">`).join("");
+  $("lv").innerHTML=pv.map(v=>`<option value="${esc(v)}">`).join("");
+  $("lc").innerHTML=pc.map(v=>`<option value="${esc(v)}">`).join("");
+}
+
+/* -------- meta / countdown -------- */
+function renderMeta(){
+  document.querySelectorAll("[data-meta]").forEach(el=>{el.innerHTML=state.meta[el.dataset.meta]||"";});
+  $("deadline").value=state.meta.deadline||"";
+  const d=state.meta.deadline?new Date(state.meta.deadline+"T23:59:59"):null;
+  if(!d||isNaN(d)){$("cd").textContent="—";return;}
+  const days=Math.ceil((d-new Date())/864e5);
+  $("cd").textContent=days>1?days+" days left":days===1?"1 day left":days===0?"Today":Math.abs(days)+" days past";
+}
+document.querySelectorAll("[data-meta]").forEach(el=>{
+  el.addEventListener("blur",()=>{state.meta[el.dataset.meta]=el.innerHTML.trim();save();});
+});
+$("deadline").addEventListener("change",e=>{state.meta.deadline=e.target.value;save();renderMeta();});
+
+/* -------- board -------- */
+function visible(){
+  const q=$("q").value.trim().toLowerCase();
+  return state.items.filter(i=>{
+    if($("fStatus").value&&i.status!==$("fStatus").value)return false;
+    if($("fOwner4").value&&i.owner4Sight!==$("fOwner4").value)return false;
+    if($("fOwnerV").value&&i.ownerVulcan!==$("fOwnerV").value)return false;
+    if(!q)return true;
+    return JSON.stringify(i).toLowerCase().includes(q);
+  });
+}
+function renderStats(){
+  const it=state.items,n=s=>it.filter(i=>i.status===s).length;
+  const today=new Date().toISOString().slice(0,10);
+  const overdue=it.filter(i=>i.due&&i.due<today&&i.status!=="Done").length;
+  const cards=[
+    ["Open items",it.filter(i=>i.status!=="Done").length,""],
+    ["Done",n("Done"),"var(--signal-go)"],
+    ["Blocked",n("Blocked"),"var(--signal-stop)"],
+    ["With Vulcan",n("Awaiting Vulcan"),"var(--signal-hold)"],
+    ["Critical open",it.filter(i=>i.priority==="Critical"&&i.status!=="Done").length,"var(--signal-stop)"],
+    ["Past target",overdue,overdue?"var(--signal-stop)":""]
+  ];
+  $("stats").innerHTML=cards.map(([l,v,c])=>`<div class="stat"><div class="n" ${c?`style="color:${c}"`:""}>${v}</div><div class="l">${l}</div></div>`).join("");
+}
+function field(k,v){
+  return `<div class="field"><div class="k">${k}</div><div class="v ${v?"":"empty-v"}">${v?esc(v):"Not captured yet"}</div></div>`;
+}
+/* dropdown that reassigns a responsible straight from the card */
+function ownerSelect(i,fieldName,list){
+  const names=[...new Set(list)].sort();
+  const cur=i[fieldName]||"";
+  return `<select class="owner-pick" data-owner="${esc(i.id)}" data-field="${fieldName}"
+    aria-label="${fieldName==="owner4Sight"?"4Sight":"Vulcan"} responsible for ${esc(i.id)}">
+    <option value=""${cur?"":" selected"}>Unassigned</option>
+    ${names.map(n=>`<option${n===cur?" selected":""}>${esc(n)}</option>`).join("")}
+    <option value="__new">Add someone new…</option>
+  </select>`;
+}
+function card(i){
+  const today=new Date().toISOString().slice(0,10);
+  const od=i.due&&i.due<today&&i.status!=="Done";
+  return `<article class="item s-${clsOf(i.status)}">
+    <div class="item-top">
+      <div><div class="ref">${esc(i.id)}</div><div class="title">${esc(i.title)}</div></div>
+      <select class="status-pick st-${clsOf(i.status)}" data-status="${esc(i.id)}" aria-label="Status for ${esc(i.id)}">
+        ${STATUSES.map(s=>`<option${s.key===i.status?" selected":""}>${esc(s.key)}</option>`).join("")}
+      </select>
+    </div>
+    <div class="desc">${esc(i.desc)}</div>
+    <div class="tags"><span class="tag">${esc(i.category||"Uncategorised")}</span><span class="tag p-${esc(i.priority)}">${esc(i.priority)}</span></div>
+    <div class="owners">
+      <div class="owner"><div class="k">4Sight responsible</div>
+        ${ownerSelect(i,"owner4Sight",state.people.fourSight)}</div>
+      <div class="owner vul"><div class="k">Vulcan responsible</div>
+        ${ownerSelect(i,"ownerVulcan",state.people.vulcan)}</div>
+    </div>
+    ${field("How we will achieve this",i.approach)}
+    ${field("Next action",i.next)}
+    ${field("Notes",i.notes)}
+    <div class="item-foot">
+      <span class="due ${od?"overdue":""}">${i.due?(od?"Target passed: ":"Target: ")+i.due:"No target date"}</span>
+      <span><button class="mini" data-edit="${esc(i.id)}">Edit</button></span>
+    </div>
+  </article>`;
+}
+function render(){
+  refreshPeople();renderMeta();renderStats();
+  const by=$("fGroup").value,items=visible();
+  $("count").textContent=items.length+" of "+state.items.length+" shown";
+  const order=by==="status"?STATUSES.map(s=>s.key):by==="priority"?PRIORITIES:null;
+  const groups={};
+  items.forEach(i=>{const g=i[by]||"Unassigned";(groups[g]=groups[g]||[]).push(i);});
+  const keys=Object.keys(groups).sort((a,b)=>order?order.indexOf(a)-order.indexOf(b):a.localeCompare(b));
+  $("board").innerHTML=keys.length?keys.map(k=>
+    `<section><div class="group-h"><h2>${esc(k)}</h2><span class="line"></span><span class="count">${groups[k].length}</span></div>
+     <div class="grid">${groups[k].map(card).join("")}</div></section>`).join("")
+    :`<div class="group-h"><h2>Nothing matches those filters</h2><span class="line"></span></div>`;
+  document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>open(b.dataset.edit));
+
+  document.querySelectorAll("[data-owner]").forEach(sel=>{
+    sel.onchange=()=>{
+      const item=state.items.find(x=>x.id===sel.dataset.owner);
+      const listKey=sel.dataset.field==="owner4Sight"?"fourSight":"vulcan";
+      if(sel.value==="__new"){
+        const name=(prompt("Name of the new "+(listKey==="fourSight"?"4Sight":"Vulcan")+" responsible:")||"").trim();
+        if(!name){render();return;}
+        if(!state.people[listKey].includes(name))state.people[listKey].push(name);
+        item[sel.dataset.field]=name;
+      }else{
+        item[sel.dataset.field]=sel.value;
+      }
+      save();render();
+      toast(item[sel.dataset.field]?"Reassigned to "+item[sel.dataset.field]:"Set to unassigned");
+    };
+  });
+
+  document.querySelectorAll("[data-status]").forEach(sel=>{
+    sel.onchange=()=>{
+      const item=state.items.find(x=>x.id===sel.dataset.status);
+      item.status=sel.value;save();render();toast(item.id+" moved to "+item.status);
+    };
+  });
+}
+
+/* -------- modal -------- */
+let editing=null;
+function nextId(){
+  const n=state.items.map(i=>parseInt(String(i.id).replace(/\D/g,""),10)||0);
+  return "RA-"+String((n.length?Math.max(...n):0)+1).padStart(2,"0");
+}
+function open(id){
+  editing=id;
+  const i=state.items.find(x=>x.id===id)||{id:nextId(),status:"Not started",priority:"Medium",category:CATEGORIES[1]};
+  $("mTitle").textContent=id?"Edit "+i.id:"New item "+i.id;
+  $("f_title").value=i.title||"";$("f_desc").value=i.desc||"";
+  $("f_o4").value=i.owner4Sight||"";$("f_ov").value=i.ownerVulcan||"";
+  $("f_cat").value=i.category||"";$("f_pri").value=i.priority||"Medium";
+  $("f_st").value=i.status||"Not started";$("f_due").value=i.due||"";
+  $("f_app").value=i.approach||"";$("f_next").value=i.next||"";$("f_notes").value=i.notes||"";
+  $("del").style.display=id?"":"none";
+  $("overlay").classList.add("open");$("f_title").focus();
+}
+function close(){$("overlay").classList.remove("open");editing=null;}
+$("add").onclick=()=>open(null);
+$("close").onclick=close;$("cancel").onclick=close;
+$("overlay").addEventListener("click",e=>{if(e.target===$("overlay"))close();});
+document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if($("overlay").classList.contains("open"))close();if($("pOverlay").classList.contains("open"))closePeople();});
+$("save").onclick=()=>{
+  if(!$("f_title").value.trim()){toast("Give the item a name before saving");return;}
+  const rec={
+    id:editing||nextId(),title:$("f_title").value.trim(),desc:$("f_desc").value.trim(),
+    category:$("f_cat").value.trim(),owner4Sight:$("f_o4").value.trim(),ownerVulcan:$("f_ov").value.trim(),
+    status:$("f_st").value,priority:$("f_pri").value,due:$("f_due").value,
+    approach:$("f_app").value.trim(),next:$("f_next").value.trim(),notes:$("f_notes").value.trim()
+  };
+  const ix=state.items.findIndex(x=>x.id===rec.id);
+  if(ix>-1)state.items[ix]=rec;else state.items.push(rec);
+  save();close();render();toast("Saved");
+};
+$("del").onclick=()=>{
+  if(!editing||!confirm("Delete this item?"))return;
+  state.items=state.items.filter(x=>x.id!==editing);save();close();render();toast("Item deleted");
+};
+
+/* -------- manage people -------- */
+$("people").onclick=()=>{
+  $("p4").value=[...state.people.fourSight].sort().join("\n");
+  $("pv").value=[...state.people.vulcan].sort().join("\n");
+  $("pOverlay").classList.add("open");$("p4").focus();
+};
+const closePeople=()=>$("pOverlay").classList.remove("open");
+$("pClose").onclick=closePeople;$("pCancel").onclick=closePeople;
+$("pOverlay").addEventListener("click",e=>{if(e.target===$("pOverlay"))closePeople();});
+$("pSave").onclick=()=>{
+  const lines=v=>[...new Set(v.split("\n").map(s=>s.trim()).filter(Boolean))];
+  state.people.fourSight=lines($("p4").value);
+  state.people.vulcan=lines($("pv").value);
+  state=normalise(state);
+  save();closePeople();render();toast("People list updated");
+};
+
+/* -------- data in / out -------- */
+$("export").onclick=()=>{
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="vulcan-rail-tracker-"+new Date().toISOString().slice(0,10)+".json";
+  a.click();URL.revokeObjectURL(a.href);toast("Exported");
+};
+$("import").onclick=()=>$("file").click();
+$("file").onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const d=JSON.parse(r.result);
+      if(!d||!Array.isArray(d.items))throw 0;
+      state=normalise({meta:d.meta||{},people:d.people||{},items:d.items});
+      save();render();toast("Imported "+d.items.length+" items");
+    }catch(err){toast("That file is not a tracker export");}
+    e.target.value="";
+  };
+  r.readAsText(f);
+};
+$("reset").onclick=()=>{
+  if(!confirm("Discard your changes and restore the baseline from the meeting?"))return;
+  state=normalise(structuredClone(BASELINE));save();render();toast("Baseline restored");
+};
+
+/* -------- wiring -------- */
+["q","fStatus","fOwner4","fOwnerV","fGroup"].forEach(id=>{
+  $(id).addEventListener(id==="q"?"input":"change",render);
+});
+render();
+</script>
+</body>
+</html>
